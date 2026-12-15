@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b14" />
+  <title>Gems Arcade — Cari Teman Mabar LAN</title>
+  <style>
+    :root {
+      --bg-base: #090b14;
+      --bg-navy: #0e0f1d;
+      --accent-orange: #ff6b2b;
+      --accent-orange-deep: #d75419;
+      --accent-emerald: #2ce69b;
+      --accent-cyan: #4cc9f0;
+      --text-primary: #f6f5f4;
+      --text-secondary: #b9b8c7;
+      --text-muted: #828299;
+      --glass-bg: rgba(24, 27, 46, 0.56);
+      --glass-bg-strong: rgba(20, 23, 40, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-soft: rgba(255, 255, 255, 0.09);
+      --glass-specular: rgba(255, 255, 255, 0.28);
+      --danger: #ff6b7a;
+      --focus-ring: #ffd166;
+      --font-ui: "SF Pro Rounded", "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --nav-height: 72px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      color-scheme: dark;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated dark liquid gradient backdrop */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #161932 0%, var(--bg-base) 72%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.42;
+      will-change: transform;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+
+    .orb-orange {
+      width: 320px;
+      height: 320px;
+      top: -90px;
+      right: -70px;
+      background: radial-gradient(circle, rgba(255, 107, 43, 0.65), rgba(215, 84, 25, 0.08) 70%);
+    }
+
+    .orb-emerald {
+      width: 300px;
+      height: 300px;
+      bottom: 12%;
+      left: -100px;
+      background: radial-gradient(circle, rgba(44, 230, 155, 0.45), rgba(44, 230, 155, 0.04) 70%);
+      animation-duration: 28s;
+      animation-delay: -6s;
+    }
+
+    .orb-indigo {
+      width: 280px;
+      height: 280px;
+      top: 42%;
+      right: -110px;
+      background: radial-gradient(circle, rgba(76, 201, 240, 0.34), rgba(28, 36, 82, 0.05) 70%);
+      animation-duration: 25s;
+      animation-delay: -11s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-22px, 28px, 0) scale(1.08); }
+      100% { transform: translate3d(18px, -20px, 0) scale(0.96); }
+    }
+
+    /* Mobile-first app shell (360-430px) */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      min-width: 320px;
+      min-height: 100dvh;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Liquid Glass surface primitive */
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 var(--glass-specular),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.02) 38%,
+        rgba(255, 255, 255, 0.05) 100%
+      );
+      mask: linear-gradient(#fff 0 0);
+      opacity: 0.85;
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Top Brand Bar */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .brand-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(255, 107, 43, 0.35), rgba(215, 84, 25, 0.15));
+      border: 1px solid rgba(255, 155, 102, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .lan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border-soft);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .pulse-dot.scanning {
+      background: var(--accent-orange);
+      box-shadow: 0 0 10px var(--accent-orange);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    .pulse-dot.error {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Game Header Card */
+    .game-hero {
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .game-hero-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pixel-logo-wrap {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(155deg, rgba(44, 230, 155, 0.2), rgba(14, 15, 29, 0.7));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .game-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 0;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff7c40 0%, var(--accent-orange-deep) 100%);
+      border: 1px solid rgba(255, 180, 140, 0.45);
+      box-shadow:
+        0 8px 20px rgba(215, 84, 25, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    .btn-glass {
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-join {
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff7c40 0%, var(--accent-orange-deep) 100%);
+      border: 1px solid rgba(255, 180, 140, 0.42);
+      box-shadow:
+        0 6px 16px rgba(215, 84, 25, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    /* Control Strip (Auto-refresh & Status) */
+    .control-strip {
+      border-radius: var(--radius-lg);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: background 0.2s ease;
+    }
+
+    .slider::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      top: 2px;
+      left: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: rgba(44, 230, 155, 0.52);
+      border-color: rgba(44, 230, 155, 0.75);
+    }
+
+    .switch input:checked + .slider::after {
+      transform: translateX(18px);
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Section header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+    }
+
+    .count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border-soft);
+      color: var(--text-primary);
+    }
+
+    /* World List & Cards */
+    .world-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .world-card {
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .world-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .world-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .world-name {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .world-host {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .version-chip {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--accent-emerald);
+      background: rgba(44, 230, 155, 0.14);
+      border: 1px solid rgba(44, 230, 155, 0.34);
+    }
+
+    .world-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .world-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ip-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* State Cards (Scanning, Empty, Error, Placeholder) */
+    .state-card {
+      border-radius: var(--radius-xl);
+      padding: 26px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--glass-border);
+    }
+
+    .state-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .state-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 310px;
+    }
+
+    .state-desc code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffd166;
+    }
+
+    /* Skeleton Loader */
+    .skeleton-card {
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skel-line {
+      height: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.14) 50%, rgba(255,255,255,0.06) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    .skel-w60 { width: 60%; height: 18px; }
+    .skel-w40 { width: 40%; }
+    .skel-w80 { width: 80%; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Search Tab Controls */
+    .search-box {
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+    }
+
+    .search-box:focus-within {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      appearance: none;
+      border: 1px solid var(--glass-border-soft);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: rgba(255, 107, 43, 0.24);
+      border-color: rgba(255, 132, 75, 0.6);
+      color: #fff;
+    }
+
+    /* Floating Glass Bottom Navigation */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 398px;
+      z-index: 20;
+    }
+
+    .bottom-nav {
+      border-radius: var(--radius-pill);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--glass-bg-strong);
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 650;
+      padding: 8px 6px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-btn[aria-selected="true"] {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .nav-btn[aria-selected="true"] svg {
+      color: var(--accent-orange);
+    }
+
+    /* Glass Bottom Sheet (Join Modal) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 6, 12, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 430px;
+      border-radius: 28px 28px 0 0;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom));
+      background: rgba(22, 25, 44, 0.86);
+      border-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: sheetUp 0.22s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.28);
+      margin: 0 auto 2px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sheet-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .link-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .link-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: rgba(8, 10, 20, 0.72);
+      color: var(--accent-emerald);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .sheet-hint {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 107, 43, 0.12);
+      border: 1px solid rgba(255, 107, 43, 0.28);
+      font-size: 12.5px;
+      color: #ffd5c2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 14px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 32, 30, 0.92);
+      border: 1px solid rgba(44, 230, 155, 0.55);
+      color: #d8fff0;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-orb,
+      .pulse-dot.scanning,
+      .skel-line,
+      .sheet-panel {
+        animation: none !important;
+      }
+      .btn,
+      .slider,
+      .slider::after,
+      .nav-btn,
+      .toast {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-orange"></div>
+    <div class="ambient-orb orb-emerald"></div>
+    <div class="ambient-orb orb-indigo"></div>
+  </div>
+
+  <main class="app-shell">
+    <!-- Top Brand Header -->
+    <header class="brand-bar">
+      <div class="brand-id">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L20 7.5L17 19L12 22L7 19L4 7.5L12 2Z" fill="#FF6B2B" fill-opacity="0.9" stroke="#FFD5C2" stroke-width="1.6"/>
+            <path d="M12 2V22M4 7.5L20 7.5" stroke="#FFE7DB" stroke-opacity="0.55" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <span class="brand-name">Gems Arcade</span>
+      </div>
+      <div class="lan-badge" aria-live="polite">
+        <span id="statusDot" class="pulse-dot"></span>
+        <span id="statusBadgeText">Siap LAN</span>
+      </div>
+    </header>
+
+    <!-- TAB 1: BERANDA (Minecraft Game Page) -->
+    <section id="panel-beranda" class="tab-panel active" role="tabpanel" aria-labelledby="tab-beranda">
+      <div class="game-hero glass">
+        <div class="game-hero-top">
+          <!-- Custom SVG Pixel Block Logo (NOT official asset) -->
+          <div class="pixel-logo-wrap" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 32 32" shape-rendering="crispEdges">
+              <!-- Top grass/crystal face -->
+              <rect x="6" y="4" width="20" height="6" fill="#3BE89B"/>
+              <rect x="10" y="6" width="4" height="2" fill="#A6FFD6"/>
+              <rect x="18" y="4" width="4" height="4" fill="#23C47D"/>
+              <!-- Pixel soil/stone body -->
+              <rect x="6" y="10" width="20" height="16" fill="#5A4638"/>
+              <rect x="6" y="10" width="20" height="3" fill="#23C47D"/>
+              <rect x="10" y="10" width="4" height="4" fill="#3BE89B"/>
+              <rect x="18" y="12" width="4" height="3" fill="#23C47D"/>
+              <!-- Embedded pixel gems -->
+              <rect x="9" y="17" width="4" height="4" fill="#FF6B2B"/>
+              <rect x="10" y="18" width="2" height="2" fill="#FFD166"/>
+              <rect x="19" y="19" width="4" height="4" fill="#4CC9F0"/>
+              <rect x="20" y="20" width="2" height="2" fill="#D8F6FF"/>
+              <!-- Pixel border highlight -->
+              <rect x="6" y="4" width="20" height="1" fill="#D8FFF0" fill-opacity="0.6"/>
+              <rect x="6" y="25" width="20" height="1" fill="#211812"/>
+            </svg>
+          </div>
+          <div class="game-meta">
+            <h1 class="game-title">Minecraft Bedrock</h1>
+            <p class="game-subtitle">Temukan world teman di Wi-Fi / hotspot yang sama</p>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button id="scanBtnPrimary" type="button" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <span id="scanBtnLabel">Cari teman</span>
+          </button>
+          <button id="rescanBtnIcon" type="button" class="btn btn-glass" aria-label="Cari ulang jaringan lokal">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+            <span>Ulang</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-strip glass">
+        <span id="scanStatusText" class="status-text">Memindai jaringan lokal...</span>
+        <label class="toggle-wrap" for="autoRefreshToggle">
+          <span>Auto 10 dtk</span>
+          <span class="switch">
+            <input id="autoRefreshToggle" type="checkbox" />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">World Aktif</h2>
+        <span id="worldCountBadge" class="count-pill">0 world</span>
+      </div>
+
+      <div id="homeWorldContainer" class="world-list" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 2: CARI (Filter & Radar Search) -->
+    <section id="panel-cari" class="tab-panel" role="tabpanel" aria-labelledby="tab-cari">
+      <div class="search-box glass">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b9b8c7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Cari nama world, host, atau IP..." aria-label="Cari nama world, host, atau IP" />
+      </div>
+
+      <div class="filter-chips" role="group" aria-label="Filter mode permainan">
+        <button type="button" class="filter-chip active" data-mode="all">Semua</button>
+        <button type="button" class="filter-chip" data-mode="survival">Survival</button>
+        <button type="button" class="filter-chip" data-mode="creative">Creative</button>
+        <button type="button" class="filter-chip" data-mode="adventure">Adventure</button>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Hasil Filter</h2>
+        <button id="searchRescanBtn" type="button" class="btn btn-glass" style="min-height: 34px; padding: 0 12px; font-size: 12px;">
+          Cari ulang
+        </button>
+      </div>
+
+      <div id="searchWorldContainer" class="world-list" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 3: PROFIL (Placeholder) -->
+    <section id="panel-profil" class="tab-panel" role="tabpanel" aria-labelledby="tab-profil">
+      <div class="state-card glass">
+        <div class="state-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff6b2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <h2 class="state-title">Profil Lokal</h2>
+        <p class="state-desc">Halaman profil masih berupa placeholder. Gems Arcade berjalan langsung di jaringan lokal tanpa perlu login atau akun.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Glass Bottom Navigation -->
+  <nav class="bottom-nav-wrap" aria-label="Navigasi utama">
+    <div class="bottom-nav glass" role="tablist">
+      <button id="tab-beranda" type="button" class="nav-btn" role="tab" aria-selected="true" aria-controls="panel-beranda" data-tab="beranda">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+        </svg>
+        <span>Beranda</span>
+      </button>
+      <button id="tab-cari" type="button" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-cari" data-tab="cari">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <span>Cari</span>
+      </button>
+      <button id="tab-profil" type="button" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-profil" data-tab="profil">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Profil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Glass Bottom Sheet for Join Link -->
+  <div id="joinSheetBackdrop" class="sheet-backdrop" role="presentation">
+    <div id="joinSheet" class="sheet-panel glass" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="sheetTitle" class="sheet-title">Gabung ke World</h2>
+        <button id="closeSheetBtn" type="button" class="sheet-close" aria-label="Tutup panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="sheetWorldMeta" class="sheet-sub"></p>
+
+      <div class="link-input-wrap">
+        <input id="joinLinkInput" class="link-input" type="text" readonly aria-label="Tautan server Minecraft" />
+        <button id="copyLinkBtn" type="button" class="btn btn-primary">Salin</button>
+      </div>
+
+      <p class="sheet-hint">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4M12 8h.01"></path>
+        </svg>
+        <span>Tempel di address bar Chrome</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Tersalin</div>
+
+  <script>
+    (() => {
+      const state = {
+        worlds: [],
+        isScanning: false,
+        hasError: false,
+        hasScannedOnce: false,
+        autoRefresh: false,
+        autoTimer: null,
+        searchQuery: "",
+        modeFilter: "all",
+        lastTriggerBtn: null
+      };
+
+      const el = {
+        statusDot: document.getElementById("statusDot"),
+        statusBadgeText: document.getElementById("statusBadgeText"),
+        scanBtnPrimary: document.getElementById("scanBtnPrimary"),
+        scanBtnLabel: document.getElementById("scanBtnLabel"),
+        rescanBtnIcon: document.getElementById("rescanBtnIcon"),
+        searchRescanBtn: document.getElementById("searchRescanBtn"),
+        scanStatusText: document.getElementById("scanStatusText"),
+        autoRefreshToggle: document.getElementById("autoRefreshToggle"),
+        worldCountBadge: document.getElementById("worldCountBadge"),
+        homeWorldContainer: document.getElementById("homeWorldContainer"),
+        searchWorldContainer: document.getElementById("searchWorldContainer"),
+        searchInput: document.getElementById("searchInput"),
+        filterChips: document.querySelectorAll(".filter-chip"),
+        navBtns: document.querySelectorAll(".nav-btn"),
+        panels: document.querySelectorAll(".tab-panel"),
+        sheetBackdrop: document.getElementById("joinSheetBackdrop"),
+        closeSheetBtn: document.getElementById("closeSheetBtn"),
+        sheetWorldMeta: document.getElementById("sheetWorldMeta"),
+        joinLinkInput: document.getElementById("joinLinkInput"),
+        copyLinkBtn: document.getElementById("copyLinkBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+      }
+
+      function setStatusUI(mode, text) {
+        el.statusDot.className = "pulse-dot" + (mode ? " " + mode : "");
+        el.statusBadgeText.textContent = text;
+      }
+
+      function renderSkeletons(container) {
+        container.innerHTML = [1, 2].map(() => `
+          <div class="skeleton-card glass" aria-hidden="true">
+            <div class="skel-line skel-w60"></div>
+            <div class="skel-line skel-w40"></div>
+            <div class="skel-line skel-w80"></div>
+          </div>
+        `).join("");
+      }
+
+      function renderErrorState(container) {
+        container.innerHTML = `
+          <div class="state-card glass">
+            <div class="state-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6b7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 8v4M12 16h.01"></path>
+              </svg>
+            </div>
+            <h3 class="state-title">Server tidak terjangkau</h3>
+            <p class="state-desc">Pemindai lokal belum aktif. Jalankan <code>node server.js</code> di terminal, lalu coba pindai lagi.</p>
+            <button type="button" class="btn btn-primary" data-action="rescan" style="flex:none; min-width: 160px;">Coba lagi</button>
+          </div>
+        `;
+      }
+
+      function renderEmptyState(container, isFiltered) {
+        if (isFiltered) {
+          container.innerHTML = `
+            <div class="state-card glass">
+              <h3 class="state-title">Tidak ada hasil cocok</h3>
+              <p class="state-desc">Coba kata kunci lain atau pilih filter mode "Semua".</p>
+            </div>
+          `;
+          return;
+        }
+        container.innerHTML = `
+          <div class="state-card glass">
+            <div class="state-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4cc9f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+              </svg>
+            </div>
+            <h3 class="state-title">Belum ada world ditemukan</h3>
+            <p class="state-desc">Pastikan teman sudah membuka world di Minecraft Bedrock dan mengaktifkan <strong>Multiplayer LAN</strong> di Wi-Fi yang sama.</p>
+            <button type="button" class="btn btn-glass" data-action="rescan">Cari ulang</button>
+          </div>
+        `;
+      }
+
+      function createWorldCardHTML(item, idx) {
+        const host = escapeHtml(item.host || "Host");
+        const world = escapeHtml(item.world || "World Tanpa Nama");
+        const version = escapeHtml(item.version || "-");
+        const players = escapeHtml(item.players || "0");
+        const max = escapeHtml(item.max || "0");
+        const mode = escapeHtml(item.mode || "Survival");
+        const ip = escapeHtml(item.ip || "");
+        const port = escapeHtml(item.port || "");
+
+        return `
+          <article class="world-card glass">
+            <div class="world-top">
+              <div class="world-info">
+                <h3 class="world-name">${world}</h3>
+                <p class="world-host">Host: <strong>${host}</strong></p>
+              </div>
+              <span class="version-chip">v${version}</span>
+            </div>
+            <div class="world-tags">
+              <span class="meta-chip">${players}/${max} pemain</span>
+              <span class="meta-chip">${mode}</span>
+            </div>
+            <div class="world-bottom">
+              <span class="ip-label">${ip}:${port}</span>
+              <button type="button" class="btn btn-join" data-join-idx="${idx}">Join</button>
+            </div>
+          </article>
+        `;
+      }
+
+      function getFilteredWorlds() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.worlds
+          .map((w, idx) => ({ item: w, idx }))
+          .filter(({ item }) => {
+            const modeOk = state.modeFilter === "all" || (item.mode || "").toLowerCase().includes(state.modeFilter);
+            if (!modeOk) return false;
+            if (!q) return true;
+            const hay = `${item.world} ${item.host} ${item.mode} ${item.ip}`.toLowerCase();
+            return hay.includes(q);
+          });
+      }
+
+      function renderViews() {
+        el.worldCountBadge.textContent = `${state.worlds.length} world`;
+
+        if (state.isScanning && !state.hasScannedOnce) {
+          renderSkeletons(el.homeWorldContainer);
+          renderSkeletons(el.searchWorldContainer);
+          return;
+        }
+
+        if (state.hasError) {
+          renderErrorState(el.homeWorldContainer);
+          renderErrorState(el.searchWorldContainer);
+          return;
+        }
+
+        if (state.worlds.length === 0) {
+          renderEmptyState(el.homeWorldContainer, false);
+          renderEmptyState(el.searchWorldContainer, false);
+          return;
+        }
+
+        el.homeWorldContainer.innerHTML = state.worlds
+          .map((item, idx) => createWorldCardHTML(item, idx))
+          .join("");
+
+        const filtered = getFilteredWorlds();
+        if (filtered.length === 0) {
+          renderEmptyState(el.searchWorldContainer, true);
+        } else {
+          el.searchWorldContainer.innerHTML = filtered
+            .map(({ item, idx }) => createWorldCardHTML(item, idx))
+            .join("");
+        }
+      }
+
+      async function scanWorlds() {
+        if (state.isScanning) return;
+        state.isScanning = true;
+        state.hasError = false;
+
+        el.scanBtnPrimary.disabled = true;
+        el.rescanBtnIcon.disabled = true;
+        el.searchRescanBtn.disabled = true;
+        el.scanBtnLabel.textContent = "Memindai (~4 dtk)...";
+        el.scanStatusText.textContent = "Memindai jaringan lokal...";
+        setStatusUI("scanning", "Memindai");
+        renderViews();
+
+        try {
+          const res = await fetch("/api/scan", { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error("Format tidak valid");
+
+          state.worlds = data;
+          state.hasScannedOnce = true;
+          const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          el.scanStatusText.textContent = `Terakhir diperbarui ${now}`;
+          setStatusUI("", `${data.length} Aktif`);
+        } catch (err) {
+          state.hasError = true;
+          state.hasScannedOnce = true;
+          el.scanStatusText.textContent = "Gagal terhubung ke server lokal";
+          setStatusUI("error", "Offline");
+        } finally {
+          state.isScanning = false;
+          el.scanBtnPrimary.disabled = false;
+          el.rescanBtnIcon.disabled = false;
+          el.searchRescanBtn.disabled = false;
+          el.scanBtnLabel.textContent = "Cari teman";
+          renderViews();
+          scheduleAutoRefresh();
+        }
+      }
+
+      function scheduleAutoRefresh() {
+        clearTimeout(state.autoTimer);
+        if (state.autoRefresh && !state.isScanning) {
+          state.autoTimer = setTimeout(() => {
+            scanWorlds();
+          }, 10000);
+        }
+      }
+
+      function openJoinSheet(worldIdx, triggerBtn) {
+        const w = state.worlds[worldIdx];
+        if (!w) return;
+        state.lastTriggerBtn = triggerBtn || null;
+        const link = `minecraft://?addExternalServer=${w.host}|${w.ip}:${w.port}`;
+        el.sheetWorldMeta.textContent = `${w.world} • Host: ${w.host}`;
+        el.joinLinkInput.value = link;
+        el.sheetBackdrop.classList.add("open");
+        el.joinLinkInput.focus();
+        el.joinLinkInput.select();
+      }
+
+      function closeJoinSheet() {
+        el.sheetBackdrop.classList.remove("open");
+        if (state.lastTriggerBtn) {
+          state.lastTriggerBtn.focus();
+          state.lastTriggerBtn = null;
+        }
+      }
+
+      async function copyJoinLink() {
+        const text = el.joinLinkInput.value;
+        let copied = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          el.joinLinkInput.focus();
+          el.joinLinkInput.select();
+          el.joinLinkInput.setSelectionRange(0, text.length);
+          try {
+            copied = document.execCommand("copy");
+          } catch (_) {
+            copied = false;
+          }
+        }
+
+        if (copied) {
+          showToast("Tersalin");
+        } else {
+          showToast("Pilih & salin manual");
+        }
+      }
+
+      function switchTab(tabName) {
+        el.navBtns.forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        el.panels.forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+        });
+      }
+
+      // Event bindings
+      el.scanBtnPrimary.addEventListener("click", scanWorlds);
+      el.rescanBtnIcon.addEventListener("click", scanWorlds);
+      el.searchRescanBtn.addEventListener("click", scanWorlds);
+
+      el.autoRefreshToggle.addEventListener("change", (e) => {
+        state.autoRefresh = e.target.checked;
+        if (state.autoRefresh) {
+          scheduleAutoRefresh();
+          showToast("Auto-refresh 10 dtk aktif");
+        } else {
+          clearTimeout(state.autoTimer);
+        }
+      });
+
+      el.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderViews();
+      });
+
+      el.filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          el.filterChips.forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          state.modeFilter = chip.dataset.mode;
+          renderViews();
+        });
+      });
+
+      el.navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.addEventListener("click", (e) => {
+        const joinBtn = e.target.closest("[data-join-idx]");
+        if (joinBtn) {
+          openJoinSheet(Number(joinBtn.dataset.joinIdx), joinBtn);
+          return;
+        }
+        const rescanTrigger = e.target.closest('[data-action="rescan"]');
+        if (rescanTrigger) {
+          scanWorlds();
+        }
+      });
+
+      el.closeSheetBtn.addEventListener("click", closeJoinSheet);
+      el.sheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === el.sheetBackdrop) closeJoinSheet();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && el.sheetBackdrop.classList.contains("open")) {
+          closeJoinSheet();
+        }
+      });
+
+      el.copyLinkBtn.addEventListener("click", copyJoinLink);
+
+      // Auto-scan on load
+      scanWorlds();
+    })();
+  </script>
+</body>
+</html>
